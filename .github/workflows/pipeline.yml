@@ -1,0 +1,69 @@
+name: pipeline semanal (coleta, treino, promoção)
+
+on:
+  schedule:
+    - cron: "0 9 * * 1"      # toda segunda-feira, 06h em Brasília
+  workflow_dispatch:
+    inputs:
+      aprovar_drift:
+        description: "Aprovar promoção após revisão humana de drift"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+
+      - name: Restaurar dados brutos e estado da coleta
+        uses: actions/cache@v4
+        with:
+          path: dados/brutos
+          key: brutos-${{ github.run_id }}
+          restore-keys: brutos-
+
+      - name: Há dados novos no portal? (etapa 1)
+        id: verificar
+        run: |
+          set +e
+          python -m trajetoseguro.pipeline verificar
+          codigo=$?
+          set -e
+          if [ "$codigo" = "10" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "rodar=sim" >> "$GITHUB_OUTPUT"
+          elif [ "$codigo" = "0" ]; then
+            echo "rodar=nao" >> "$GITHUB_OUTPUT"
+          else
+            exit "$codigo"
+          fi
+
+      - name: Coleta, limpeza, treino, avaliação e promoção (etapas 1 a 5)
+        if: steps.verificar.outputs.rodar == 'sim'
+        run: |
+          if [ "${{ inputs.aprovar_drift }}" = "true" ]; then
+            python -m trajetoseguro.pipeline executar --coletar --aprovar-drift
+          else
+            python -m trajetoseguro.pipeline executar --coletar
+          fi
+
+      - name: Testes antes de publicar
+        if: steps.verificar.outputs.rodar == 'sim'
+        run: python -m pytest -q
+
+      - name: Versionar artefatos (o push na main dispara o deploy no Spaces)
+        if: steps.verificar.outputs.rodar == 'sim'
+        run: |
+          git config user.name "pipeline-trajetoseguro"
+          git config user.email "actions@users.noreply.github.com"
+          git add artefatos
+          git diff --cached --quiet || git commit -m "pipeline: artefatos $(cat artefatos/ATUAL)"
+          git push

@@ -1,0 +1,23 @@
+name: manter acordado (evita hibernação do Render)
+
+# O plano gratuito do Render hiberna após 15 min sem acesso. Este job acessa /saude a cada 5 min.
+# O agendamento do GitHub pode atrasar em horários de pico; 5 min deixa folga até os 15 min.
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Acessar /saude
+        run: |
+          for tentativa in 1 2 3; do
+            codigo=$(curl -s -o /dev/null -w "%{http_code}" -m 120 https://trajetoseguro-bh.onrender.com/saude)
+            echo "tentativa $tentativa: HTTP $codigo"
+            [ "$codigo" = "200" ] && exit 0
+            sleep 20
+          done
+          exit 1

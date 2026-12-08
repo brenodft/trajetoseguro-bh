@@ -7,5 +7,3 @@ htmlcov/
 dados/brutos/
 *.tmp
 
-# workflows enviados depois, com token que tenha o escopo "workflow"
-.github/
