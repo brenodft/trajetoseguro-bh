@@ -183,7 +183,9 @@
       ul.appendChild(li);
     }
     tpl.querySelector(".historico").textContent =
-      `Base da estimativa: ${r.ocorrencias_historicas} acidentes com vítima registrados neste ${NOME_NIVEL[r.nivel_usado]}, dia e horário desde 2016 (média de ${r.media_anual.toLocaleString("pt-BR")} por ano). Resposta em ${Math.round(r.duracao_ms)} ms.`;
+      `Base da estimativa: ${r.base_estimativa}` +
+      (r.comparacao_tipica ? ` Para comparar: ${r.comparacao_tipica}.` : "") +
+      ` Resposta em ${Math.round(r.duracao_ms)} ms.`;
     tpl.querySelector(".aviso-estimativa").textContent = r.aviso_estimativa;
     tpl.querySelector(".procedencia").textContent = procedencia(r.modelo);
     resultado.className = `cartao resultado risco-${r.risco.classe}`;

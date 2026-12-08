@@ -66,6 +66,46 @@ PROPORCOES = {
 }
 
 
+DIA_PLURAL = {0: "às segundas-feiras", 1: "às terças-feiras", 2: "às quartas-feiras", 3: "às quintas-feiras",
+              4: "às sextas-feiras", 5: "aos sábados", 6: "aos domingos"}
+NESTE = {"via": "nesta rua ou avenida", "bairro": "neste bairro", "regional": "nesta regional"}
+TIPICO = {"via": ("uma rua ou avenida típica", "a maioria das ruas e avenidas"),
+          "bairro": ("um bairro típico", "a maioria dos bairros"),
+          "regional": ("uma regional típica", "a maioria das regionais")}
+
+
+def quando(linha: dict) -> str:
+    """Ex.: 'aos sábados, das 18h às 21h'."""
+    dia = min(max(_int(linha.get("dia")), 0), 6)
+    return f"{DIA_PLURAL[dia]}, das {nome_faixa(_int(linha.get('faixa')))}"
+
+
+def _qtd(v: float) -> str:
+    return f"{_num(v)} acidente{'s' if v >= 2 else ''} com vítima por ano"
+
+
+def comparacao_tipica(nivel: str, tipico) -> str | None:
+    """Como é um local típico do mesmo tipo, no mesmo dia e horário."""
+    if _vazio(tipico):
+        return None
+    um, maioria = TIPICO.get(nivel, TIPICO["via"])
+    t = float(tipico)
+    if t == 0:
+        return f"{maioria} de BH não teve nenhum acidente com vítima nesse dia e horário desde 2016"
+    if t < 1:
+        return f"{um} de BH tem cerca de 1 a cada {round(1 / t)} anos nesse dia e horário"
+    return f"{um} de BH tem {_num(t)} por ano nesse dia e horário"
+
+
+def frase_frequencia(linha: dict) -> str:
+    v = linha.get("ocorr_ano")
+    v = 0.0 if _vazio(v) else float(v)
+    nivel = linha.get("nivel", "via")
+    base = f"em média {_qtd(v)} {quando(linha)}, {NESTE.get(nivel, 'neste local')}"
+    comp = comparacao_tipica(nivel, linha.get("_tipico_ocorr_ano"))
+    return f"{base}; {comp}" if comp else base
+
+
 def frase(atributo: str, linha: dict, ref: dict, ano_dados: int | None = None) -> str:
     v = linha.get(atributo)
     r = ref.get(atributo)
@@ -76,8 +116,7 @@ def frase(atributo: str, linha: dict, ref: dict, ano_dados: int | None = None) -
         muito, pouco = PROPORCOES[atributo]
         return (muito if _alto(v, r) else pouco).format(p=_pct(0.0 if _vazio(v) else float(v)))
     if atributo == "ocorr_ano":
-        txt = "muitas" if _alto(v, r) else "poucas"
-        return f"{txt} ocorrências com vítima neste local, dia e horário (média de {_num(0 if _vazio(v) else v)} por ano)"
+        return frase_frequencia(linha)
     if atributo == "indice_hist":
         return (f"histórico de acidentes com vítimas acima do comum entre {tipo_plural} da cidade"
                 if _alto(v, r) else
@@ -93,8 +132,9 @@ def frase(atributo: str, linha: dict, ref: dict, ano_dados: int | None = None) -
             return "os acidentes diminuíram no último ano em comparação com a média dos anos anteriores"
         return "o número de acidentes ficou estável no último ano"
     if atributo == "indice_local":
-        return ("este local tem muitos acidentes ao longo de toda a semana" if _alto(v, r)
-                else "este local tem poucos acidentes ao longo da semana")
+        onde = NESTE.get(nivel, "neste local")
+        return (f"{onde} há muitos acidentes também nos outros dias e horários da semana" if _alto(v, r)
+                else f"{onde} há poucos acidentes nos outros dias e horários da semana")
     if atributo == "indice_regional_ctx":
         reg = titulo(str(linha.get("regional") or ""))
         return (f"a regional {reg} costuma ter muitas ocorrências neste dia e horário" if _alto(v, r)

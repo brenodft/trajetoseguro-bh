@@ -236,3 +236,15 @@ def test_tu24_contraste_minimo():
 def test_tu25_falha_de_conexao_tem_mensagem_e_nova_tentativa():
     assert "Não foi possível falar com o servidor" in JS and "Tentar de novo" in JS
     assert "AbortController" in JS
+
+
+def test_tu11_frequencia_explicada_com_dia_horario_e_comparacao(cliente, motor):
+    q = consulta_valida(motor, "bairro")
+    j = cliente.post("/api/risco", json=q).json()
+    base = j["base_estimativa"]
+    assert "acidente" in base and "por ano" in base and "de 2016 a 2021" in base
+    assert any(p in base for p in ("às segundas", "às terças", "às quartas", "às quintas", "às sextas",
+                                    "aos sábados", "aos domingos"))
+    assert "neste bairro" in base and j["consulta"]["faixa"].split(" ")[0] in base
+    assert j["comparacao_tipica"] and "típico" in j["comparacao_tipica"] or "maioria" in j["comparacao_tipica"]
+    assert "Para comparar" in JS

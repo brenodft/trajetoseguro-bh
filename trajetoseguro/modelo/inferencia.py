@@ -37,6 +37,8 @@ class Motor:
         self.atributos = self.atributos_cat + self.atributos_num
         self.agregados = agregados.set_index(["nivel", "local", "dia", "faixa"]).sort_index()
         self.explicador = Explicador(modelo, self.atributos, metadata.get("referencias", {}))
+        # frequência típica (mediana) de cada tipo de local no mesmo dia e faixa, para as frases
+        self.tipico = agregados.groupby(["nivel", "dia", "faixa"])["ocorr_ano"].median().to_dict()
         self.carregamentos = 1
 
     # ------------------------------------------------------------------ carga
@@ -71,7 +73,8 @@ class Motor:
         except KeyError:
             return None
         d = r.to_dict()
-        d.update({"nivel": nivel, "local": local, "dia": dia, "faixa": faixa})
+        d.update({"nivel": nivel, "local": local, "dia": dia, "faixa": faixa,
+                  "_tipico_ocorr_ano": self.tipico.get((nivel, dia, faixa))})
         return d
 
     def _x(self, linha: dict) -> pd.DataFrame:

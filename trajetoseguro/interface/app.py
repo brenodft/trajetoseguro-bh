@@ -27,6 +27,7 @@ from trajetoseguro.comum import (CLASSES, DIAS, NIVEIS, ROTULOS_CLASSE, ROTULOS_
                                  nome_faixa)
 from trajetoseguro.interface.suficiencia import resolver
 from trajetoseguro.interface.validacao import EntradaInvalida, IndiceLocais, validar
+from trajetoseguro.modelo.frases import NESTE, comparacao_tipica, quando
 from trajetoseguro.modelo.inferencia import Motor
 
 ESTATICOS = Path(__file__).parent / "static"
@@ -45,6 +46,22 @@ def _procedencia(motor: Motor) -> dict:
     m = motor.metadata
     return {"versao": m["versao"], "data_dados": m["data_dados"], "periodo_dados": m["periodo_dados"],
             "data_treino": m["data_treino"][:10], "algoritmo": m["algoritmo"]}
+
+
+def _base_estimativa(linha: dict, periodo: str) -> str:
+    """Ex.: '18 acidentes com vítima aos sábados, das 18h às 21h, neste bairro, de 2016 a 2024:
+    média de 2,0 por ano, ou cerca de 1 a cada 26 sábados nesse horário.'"""
+    n = int(linha["n_hist"])
+    media = float(linha["ocorr_ano"])
+    txt = (f"{n} acidente{'s' if n != 1 else ''} com vítima {quando(linha)}, "
+           f"{NESTE.get(linha['nivel'], 'neste local')}, de {periodo}: média de "
+           f"{media:.1f}".replace(".", ",") + " por ano")
+    if media > 0:
+        dia_plural = quando(linha).split(",")[0].split(" ", 1)[1]      # 'sábados'
+        semanas = round(52 / media)
+        txt += (f", ou cerca de 1 a cada {semanas} {dia_plural} nesse horário" if semanas > 1
+                else f", ou mais de um acidente por semana nesse horário")
+    return txt + "."
 
 
 def _log(evento: dict) -> None:
@@ -158,7 +175,8 @@ def criar_app(dir_artefatos: str | Path | None = None, cfg: dict | None = None,
         motivos = motor.explicar(res.linha, classe, n=3)
         aviso_nivel = None
         if res.subiu:
-            aviso_nivel = (f"{TIPO_ROTULO[c.nivel].capitalize()} {c.nome} tem poucos registros neste dia e "
+            sujeito = c.nome if c.nivel == "via" else f"{TIPO_ROTULO[c.nivel].capitalize()} {c.nome}"
+            aviso_nivel = (f"{sujeito} tem poucos registros neste dia e "
                            f"horário (menos de {minimo} acidentes desde 2016). Para não estimar sem base, "
                            f"usamos {TIPO_ROTULO[res.nivel]} {res.nome}, que inclui esse local.")
         dur = round((time.perf_counter() - t0) * 1000, 1)
@@ -171,6 +189,8 @@ def criar_app(dir_artefatos: str | Path | None = None, cfg: dict | None = None,
             "risco": {"classe": classe, "rotulo": ROTULOS_CLASSE[classe],
                       "probabilidades": {k: round(probs[k], 4) for k in CLASSES}},
             "motivos": [m["frase"] for m in motivos],
+            "base_estimativa": _base_estimativa(res.linha, periodo),
+            "comparacao_tipica": comparacao_tipica(res.nivel, res.linha.get("_tipico_ocorr_ano")),
             "ocorrencias_historicas": int(res.linha["n_hist"]),
             "media_anual": round(float(res.linha["ocorr_ano"]), 1),
             "duracao_ms": dur,
