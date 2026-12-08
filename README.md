@@ -17,11 +17,13 @@ A estimativa vem de um modelo de aprendizado de máquina (Random Forest) treinad
 
 Time de Engenharia de IA: Breno Pires Santos e Vinícius Miranda de Araújo. PUC Minas, Tópicos em Computação I, 2026/2.
 
+**Sistema publicado:** https://trajetoseguro-bh.onrender.com
+
 > O resultado é uma estimativa baseada no histórico. Não é garantia de segurança nem previsão de um acidente específico.
 
 ## Como usar (usuário final)
 
-1. Abra a URL do sistema. Não é preciso cadastro nem login.
+1. Abra https://trajetoseguro-bh.onrender.com. Não é preciso cadastro nem login. Se a página demorar cerca de 1 minuto no primeiro acesso, é o servidor gratuito acordando da hibernação.
 2. Escolha o tipo de local: **Rua ou avenida**, **Bairro** ou **Regional**.
 3. Digite o nome do local e escolha uma das opções sugeridas. Pode digitar sem acento ou abreviado, por exemplo `av afonso pena`.
 4. Escolha o dia da semana e a faixa de horário. São 8 faixas de 3 horas.
@@ -87,17 +89,12 @@ python -m pytest                         # 106 casos (TM, TI, TU)
 
 Os casos de usabilidade com pessoas e de celular real estão em `testes/MANUAIS.md`.
 
-## Publicação (Hugging Face Spaces, gratuito)
+## Publicação (Render, plano gratuito)
 
-1. Crie um Space em <https://huggingface.co/new-space> com **SDK: Docker** e hardware **CPU basic** (gratuito).
-2. Envie este repositório para o Space. Este README já tem o cabeçalho de configuração (`sdk: docker`, `app_port: 7860`):
-   ```bash
-   git init && git add . && git commit -m "TrajetoSeguro BH"
-   git remote add space https://huggingface.co/spaces/<usuario>/trajetoseguro-bh
-   git push space main
-   ```
-3. O Space constrói a imagem do `Dockerfile` e publica em `https://<usuario>-trajetoseguro-bh.hf.space`.
-4. Opcional: cadastre a URL `/saude` no UptimeRobot a cada 5 minutos, para evitar a hibernação.
+O sistema está publicado no Render (`render.yaml`, imagem do `Dockerfile`), com deploy automático a cada push na branch `main`.
+O roadmap previa o Hugging Face Spaces, mas em dezembro de 2026 os Spaces com Docker passaram a exigir assinatura PRO. Por isso usamos o plano B previsto, sem mudar nenhum código.
 
-Plano B: Render, com a mesma imagem (`render.yaml`).
-No GitHub, `.github/workflows/ci.yml` roda os testes a cada push e `pipeline.yml` verifica toda semana se há dados novos.
+- URL: https://trajetoseguro-bh.onrender.com (verificação de saúde em `/saude`, documentação da API em `/api/docs`).
+- O plano gratuito hiberna após 15 minutos sem acesso, e o primeiro acesso depois disso leva cerca de 1 minuto (TI-17). Para mitigar, cadastre `/saude` no UptimeRobot a cada 5 minutos.
+- Para publicar em outro lugar, basta usar a mesma imagem Docker (porta na variável `PORT`).
+- No GitHub, `.github/workflows/ci.yml` roda os testes a cada push e `pipeline.yml` verifica toda semana se há dados novos.
