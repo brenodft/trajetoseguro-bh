@@ -1,0 +1,10 @@
+# Aplicação e pipeline (versões fixadas: o modelo.joblib depende da versão do scikit-learn)
+numpy==2.4.6
+pandas==3.1.2
+pyarrow==26.0.1
+scikit-learn==1.9.1
+shap==0.51.0
+joblib==1.6.0
+fastapi==0.165.2
+uvicorn[standard]==0.56.0
+truststore==0.10.5

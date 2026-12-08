@@ -1,0 +1,10 @@
+# Plano B de hospedagem (mesma imagem Docker do Hugging Face Spaces)
+services:
+  - type: web
+    name: trajetoseguro-bh
+    runtime: docker
+    plan: free
+    healthCheckPath: /saude
+    envVars:
+      - key: PORT
+        value: "10000"

@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.coverage
+htmlcov/
+# dados brutos do portal: baixados pela coleta, não versionados (contêm campos pessoais antes da limpeza)
+dados/brutos/
+*.tmp
+
+# workflows enviados depois, com token que tenha o escopo "workflow"
+.github/

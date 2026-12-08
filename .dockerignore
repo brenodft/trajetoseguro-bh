@@ -1,0 +1,10 @@
+.venv
+.git
+.github
+dados
+testes
+**/__pycache__
+.pytest_cache
+artefatos/relatorios
+*.md
+!README.md

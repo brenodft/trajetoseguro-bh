@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TrajetoSeguro BH: risco de trânsito por local e horário</title>
+  <meta name="description" content="Consulte o risco histórico de acidentes de trânsito em Belo Horizonte por via, bairro ou regional, dia da semana e faixa de horário.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/estilo.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="pular" href="#formulario">Ir para a consulta</a>
+  <header class="topo">
+    <div class="conteiner">
+      <p class="marca">TrajetoSeguro <span>BH</span></p>
+      <h1>Qual é o risco de trânsito no seu trajeto?</h1>
+      <p class="sub">Escolha um local de Belo Horizonte, o dia e o horário. O sistema mostra se o histórico de acidentes ali é de risco <strong>baixo</strong>, <strong>médio</strong> ou <strong>alto</strong>, e explica por quê.</p>
+    </div>
+  </header>
+
+  <main class="conteiner">
+    <form id="formulario" class="cartao" novalidate>
+      <fieldset class="campo">
+        <legend>1. Que tipo de local?</legend>
+        <div class="segmentos" role="radiogroup">
+          <label><input type="radio" name="tipo_local" value="via" checked> <span>Rua ou avenida</span></label>
+          <label><input type="radio" name="tipo_local" value="bairro"> <span>Bairro</span></label>
+          <label><input type="radio" name="tipo_local" value="regional"> <span>Regional</span></label>
+        </div>
+      </fieldset>
+
+      <div class="campo">
+        <label for="local" id="rotulo-local">2. Nome da rua ou avenida</label>
+        <input id="local" name="local" type="text" autocomplete="off" maxlength="100"
+               list="lista-locais" placeholder="Ex.: Avenida Afonso Pena" aria-describedby="ajuda-local erro-local">
+        <datalist id="lista-locais"></datalist>
+        <p id="ajuda-local" class="ajuda">Comece a digitar e escolha uma das opções. Pode ser sem acento.</p>
+        <p id="erro-local" class="erro-campo" role="alert" hidden></p>
+        <div id="sugestoes" class="sugestoes" hidden></div>
+      </div>
+
+      <div class="linha">
+        <div class="campo">
+          <label for="dia">3. Dia da semana</label>
+          <select id="dia" name="dia" aria-describedby="erro-dia"></select>
+          <p id="erro-dia" class="erro-campo" role="alert" hidden></p>
+        </div>
+        <div class="campo">
+          <label for="faixa">4. Horário</label>
+          <select id="faixa" name="faixa" aria-describedby="erro-faixa"></select>
+          <p id="erro-faixa" class="erro-campo" role="alert" hidden></p>
+        </div>
+      </div>
+
+      <button id="enviar" type="submit" class="botao">Ver risco</button>
+      <p id="carregando" class="carregando" hidden><span class="giro" aria-hidden="true"></span> Consultando o histórico…</p>
+    </form>
+
+    <section id="resultado" class="cartao resultado" aria-live="polite" hidden></section>
+
+    <section class="cartao sobre">
+      <h2>Como funciona</h2>
+      <ul>
+        <li>Os dados são os acidentes de trânsito <strong>com vítima</strong> que a BHTRANS publica no Portal de Dados Abertos da Prefeitura.</li>
+        <li>Um modelo de inteligência artificial (Random Forest) compara o histórico do local escolhido com o de outros locais do mesmo tipo e estima o nível de risco.</li>
+        <li>Se o local tiver poucos registros naquele dia e horário, o sistema usa o bairro ou a regional e avisa. Se nem assim houver dados, ele não estima.</li>
+        <li>Nenhum dado pessoal (nome, placa, documento) é usado ou mostrado. Não é preciso cadastro.</li>
+      </ul>
+      <p class="procedencia" id="procedencia-rodape"></p>
+    </section>
+  </main>
+
+  <footer class="rodape conteiner">
+    <p>TrajetoSeguro BH · Projeto acadêmico, Tópicos em Computação I, PUC Minas, 2026/2 · Fonte dos dados: BHTRANS / PBH, licença ODbL.</p>
+  </footer>
+
+  <template id="tpl-risco">
+    <h2 class="titulo-resultado">Resultado</h2>
+    <p class="consulta-resumo"></p>
+    <div class="selo">
+      <span class="selo-icone" aria-hidden="true"></span>
+      <span class="selo-texto"></span>
+    </div>
+    <p class="aviso-nivel" hidden></p>
+    <h3>Por que esse resultado?</h3>
+    <ol class="motivos"></ol>
+    <details class="detalhes">
+      <summary>Ver detalhes da estimativa</summary>
+      <ul class="probabilidades"></ul>
+      <p class="historico"></p>
+    </details>
+    <p class="aviso-estimativa"></p>
+    <p class="procedencia"></p>
+  </template>
+</body>
+</html>

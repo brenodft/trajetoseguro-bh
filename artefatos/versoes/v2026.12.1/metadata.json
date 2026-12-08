@@ -1,0 +1,208 @@
+{
+  "versao": "v2026.12.1",
+  "data_dados": "2024-12-31",
+  "periodo_dados": "2016 a 2024",
+  "ano_final_dados": 2024,
+  "data_treino": "2026-12-08T09:23:23",
+  "algoritmo": "random_forest",
+  "metricas": {
+    "f1_macro": 0.6071,
+    "recall_alto": 0.7063,
+    "erro_ordinal": 0.3256
+  },
+  "metricas_detalhadas": {
+    "f1_macro": 0.6071,
+    "recall_alto": 0.7063,
+    "erro_ordinal": 0.3256,
+    "acuracia": 0.7049,
+    "alto_como_baixo": 0.0937,
+    "matriz_confusao": {
+      "linhas_real_colunas_previsto": [
+        "baixo",
+        "medio",
+        "alto"
+      ],
+      "valores": [
+        [
+          21388,
+          5319,
+          881
+        ],
+        [
+          2737,
+          3820,
+          1623
+        ],
+        [
+          311,
+          664,
+          2345
+        ]
+      ]
+    },
+    "n": 39088
+  },
+  "cortes": {
+    "bairro": {
+      "p_medio": 0.0,
+      "p_alto": 0.19230769230769232,
+      "base": "todos os grupos"
+    },
+    "regional": {
+      "p_medio": 2.2115384615384617,
+      "p_alto": 4.038461538461538,
+      "base": "todos os grupos"
+    },
+    "via": {
+      "p_medio": 0.0,
+      "p_alto": 0.09615384615384616,
+      "base": "todos os grupos"
+    }
+  },
+  "classes": [
+    "baixo",
+    "medio",
+    "alto"
+  ],
+  "atributos": {
+    "categoricos": [
+      "nivel",
+      "regional",
+      "dia",
+      "faixa"
+    ],
+    "numericos": [
+      "pico",
+      "fim_de_semana",
+      "ocorr_ano",
+      "indice_hist",
+      "indice_ultimo",
+      "tendencia",
+      "indice_local",
+      "indice_regional_ctx",
+      "prop_atropelamento",
+      "prop_colisao",
+      "prop_choque",
+      "prop_capotamento",
+      "prop_queda",
+      "prop_moto",
+      "prop_bicicleta",
+      "prop_pedestre",
+      "prop_pesado",
+      "prop_fatal",
+      "prop_asfalto",
+      "vel_media",
+      "prop_chuva"
+    ]
+  },
+  "referencias": {
+    "bairro": {
+      "pico": 0.0,
+      "fim_de_semana": 0.0,
+      "ocorr_ano": 0.4444444444444444,
+      "indice_hist": 0.042735042735042736,
+      "indice_ultimo": 0.0,
+      "tendencia": -0.010683760683760684,
+      "indice_local": 0.05460164835164836,
+      "indice_regional_ctx": 2.6623931623931623,
+      "prop_atropelamento": 0.0,
+      "prop_colisao": 0.6,
+      "prop_choque": 0.09090909090909091,
+      "prop_capotamento": 0.0,
+      "prop_queda": 0.0,
+      "prop_moto": 0.75,
+      "prop_bicicleta": 0.0,
+      "prop_pedestre": 0.0,
+      "prop_pesado": 0.0,
+      "prop_fatal": 0.0,
+      "prop_asfalto": 1.0,
+      "vel_media": 60.0,
+      "prop_chuva": 0.0
+    },
+    "regional": {
+      "pico": 0.0,
+      "fim_de_semana": 0.0,
+      "ocorr_ano": 24.166666666666664,
+      "indice_hist": 2.33974358974359,
+      "indice_ultimo": 2.4038461538461537,
+      "tendencia": 0.13888888888888884,
+      "indice_local": 2.3118131868131866,
+      "indice_regional_ctx": 2.33974358974359,
+      "prop_atropelamento": 0.09848388167130351,
+      "prop_colisao": 0.5962454937131803,
+      "prop_choque": 0.16031688437348815,
+      "prop_capotamento": 0.08333333333333333,
+      "prop_queda": 0.025158227848101268,
+      "prop_moto": 0.7115974516281265,
+      "prop_bicicleta": 0.027718722306379298,
+      "prop_pedestre": 0.10601943346508563,
+      "prop_pesado": 0.09915006544854668,
+      "prop_fatal": 0.008086312118570183,
+      "prop_asfalto": 0.9907832144070676,
+      "vel_media": 57.5,
+      "prop_chuva": 0.08977611940298508
+    },
+    "via": {
+      "pico": 0.0,
+      "fim_de_semana": 0.0,
+      "ocorr_ano": 0.2222222222222222,
+      "indice_hist": 0.021367521367521368,
+      "indice_ultimo": 0.0,
+      "tendencia": -0.010683760683760684,
+      "indice_local": 0.018696581196581196,
+      "indice_regional_ctx": 2.8675213675213675,
+      "prop_atropelamento": 0.0,
+      "prop_colisao": 0.6666666666666666,
+      "prop_choque": 0.0,
+      "prop_capotamento": 0.0,
+      "prop_queda": 0.0,
+      "prop_moto": 0.8,
+      "prop_bicicleta": 0.0,
+      "prop_pedestre": 0.0,
+      "prop_pesado": 0.0,
+      "prop_fatal": 0.0,
+      "prop_asfalto": 1.0,
+      "vel_media": 60.0,
+      "prop_chuva": 0.0
+    },
+    "_global": {
+      "pico": 0.0,
+      "fim_de_semana": 0.0,
+      "ocorr_ano": 0.3333333333333333,
+      "indice_hist": 0.03205128205128205,
+      "indice_ultimo": 0.0,
+      "tendencia": -0.010683760683760684,
+      "indice_local": 0.032051282051282055,
+      "indice_regional_ctx": 2.764957264957265,
+      "prop_atropelamento": 0.0,
+      "prop_colisao": 0.625,
+      "prop_choque": 0.0,
+      "prop_capotamento": 0.0,
+      "prop_queda": 0.0,
+      "prop_moto": 0.75,
+      "prop_bicicleta": 0.0,
+      "prop_pedestre": 0.0,
+      "prop_pesado": 0.0,
+      "prop_fatal": 0.0,
+      "prop_asfalto": 1.0,
+      "vel_media": 60.0,
+      "prop_chuva": 0.0,
+      "nivel": "via",
+      "regional": "CENTRO-SUL",
+      "dia": "0",
+      "faixa": "0"
+    }
+  },
+  "config": {
+    "faixas_horas": 3,
+    "faixas_pico": [
+      2,
+      6
+    ],
+    "percentil_medio": 50,
+    "percentil_alto": 85,
+    "semente": 42,
+    "min_ocorrencias": 8
+  },
+  "fonte": "BHTRANS, Portal de Dados Abertos da PBH (dados.pbh.gov.br), licença ODbL"
+}

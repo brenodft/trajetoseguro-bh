@@ -1,0 +1,14 @@
+[project]
+name = "trajetoseguro-bh"
+version = "1.0.0"
+description = "Estimativa de risco de trânsito por local, dia e faixa de horário em Belo Horizonte (dados BHTRANS)"
+requires-python = ">=3.11"
+authors = [{ name = "Breno Pires Santos" }, { name = "Vinícius Miranda de Araújo" }]
+
+[tool.pytest.ini_options]
+testpaths = ["testes"]
+addopts = "-ra --strict-markers"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore:.*httpx.*:Warning",
+]
